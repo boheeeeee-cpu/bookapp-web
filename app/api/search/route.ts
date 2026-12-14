@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const YES24_KEY = 'yk_live_c9e876ee08c75ea31f08a30e65b33d71a904ea2ce6b8ebd5';
+const YES24_KEY = process.env.YES24_API_KEY ?? '';
 const YES24_HEADERS = { 'X-Api-Key': YES24_KEY };
 
 export async function GET(req: NextRequest) {
