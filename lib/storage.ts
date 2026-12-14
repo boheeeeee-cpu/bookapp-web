@@ -23,12 +23,33 @@ export interface Book {
   thumbnail: string | null;
   description: string;
   toc: TocEntry[];
+  pinned?: boolean;
+  sort_order?: number;
   pages?: Record<string, PageData>;
 }
 
 export async function getBooks(): Promise<Book[]> {
-  const { data } = await supabase.from('books').select('*').order('created_at', { ascending: false });
+  const { data } = await supabase
+    .from('books')
+    .select('*')
+    .order('pinned', { ascending: false })
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: false });
   return data || [];
+}
+
+export async function setBookPinned(bookId: string, pinned: boolean) {
+  const { error } = await supabase.from('books').update({ pinned }).eq('id', bookId);
+  if (error) throw error;
+}
+
+// 화면에 보이는 순서(ids)대로 sort_order를 0,1,2... 로 저장
+export async function saveBookOrder(ids: string[]) {
+  const results = await Promise.all(
+    ids.map((id, i) => supabase.from('books').update({ sort_order: i }).eq('id', id))
+  );
+  const failed = results.find(r => r.error);
+  if (failed?.error) throw failed.error;
 }
 
 export async function saveBook(book: Omit<Book, 'toc' | 'pages'>) {
